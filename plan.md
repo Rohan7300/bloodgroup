@@ -654,6 +654,7 @@ Last updated: 2026-12-15
 - [x] Show the declaration modal whenever a user opens the Become a Donor/registration flow.
 - [x] Require server-side declaration acceptance in addition to general consent.
 - [x] Keep donor fields hidden until the declaration is accepted; closing the dialog shows an English/Hindi notice and keeps registration locked.
+- [x] After a successful donor submission, show a bilingual thank-you and pending-admin-approval confirmation instead of reopening the terms gate.
 - [x] Add admin Remove actions in the donor table and donor detail dialog.
 - [x] Permanently delete removed donors from MongoDB so they disappear from the public directory.
 - [x] Record donor removal activity in the audit log collection.

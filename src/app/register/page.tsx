@@ -39,7 +39,6 @@ export default function RegisterPage() {
       setStatus("success");
       setMessage(data.message);
       formElement.reset();
-      setDeclarationAccepted(false);
     } catch (error) {
       setStatus("error");
       setMessage(error instanceof Error ? error.message : "Registration failed");
@@ -52,7 +51,16 @@ export default function RegisterPage() {
       <section className="form-layout">
         <aside className="form-aside"><LockKeyhole size={24}/><h2>Your privacy matters</h2><p>Contact details and address are protected and are never included in public donor results.</p></aside>
         <form className="donor-form" onSubmit={submit}>
-          {!declarationAccepted ? (
+          {status === "success" ? (
+            <section className="registration-confirmation" role="status">
+              <CheckCircle2 size={42} />
+              <span className="kicker">Registration received</span>
+              <h2>Thank you for joining our organization.</h2>
+              <p>Your donor registration has been received. An administrator will review and approve your request.</p>
+              <h3>हमारे संगठन से जुड़ने के लिए धन्यवाद।</h3>
+              <p>आपका डोनर पंजीकरण प्राप्त हो गया है। एडमिन आपके अनुरोध की समीक्षा करके उसे स्वीकृत करेगा।</p>
+            </section>
+          ) : !declarationAccepted ? (
             <div className="declaration-required" role="alert">
               <strong>Please agree to the voluntary donor terms before filling out this form.</strong>
               <p>डोनर फॉर्म भरने से पहले कृपया स्वैच्छिक डोनर नियमों से सहमत हों।</p>
@@ -75,7 +83,6 @@ export default function RegisterPage() {
           <label className="consent"><input name="consent" type="checkbox" required /><span>I consent to storing this information for donor registration and review.</span></label>
           <div className="declaration-status"><button className="text-button" type="button" onClick={()=>setContractOpen(true)}>Review voluntary donor declaration / घोषणा फिर से पढ़ें</button><span>Accepted</span></div>
           {Object.entries(fieldErrors).length > 0 && <div className="field-error-summary"><strong>Please fix these fields:</strong><ul>{Object.entries(fieldErrors).map(([field, errors]) => <li key={field}>{field}: {errors.join(" ")}</li>)}</ul></div>}
-          {status === "success" && <div className="form-notice success"><CheckCircle2 size={18}/>{message}</div>}
           {status === "error" && <div className="form-notice error">{message}</div>}
           <button className="button button-primary submit-button" disabled={status === "loading"}>{status === "loading" ? <><LoaderCircle className="spin" size={18}/>Submitting</> : "Submit Registration"}</button>
           </>}
