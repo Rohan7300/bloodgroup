@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "seed:donors": "node --env-file=.env scripts/seed-donors.mjs"
+    "seed:donors": "node --env-file=.env scripts/seed-donors.mjs",
+    "create:admin": "node --env-file=.env scripts/create-admin.mjs"
   },
   "dependencies": {
     "@prisma/client": "^7.10.1",
@@ -30,5 +31,8 @@
     "eslint-config-next": "16.5.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
+  },
+  "overrides": {
+    "tar": "^8.1.8"
   }
 }

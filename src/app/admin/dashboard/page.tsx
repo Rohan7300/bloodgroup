@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Users, UserCheck, Clock3, Star, Search, X, Eye, Menu, Check, Ban, Trash2 } from "lucide-react";
 
 interface Donor { _id: string; fullName: string; bloodGroup: string; city: string; state: string; status: string; mobileNumber: string; alternateNumber?: string; email: string; address: string; pincode: string; dateOfBirth: string; consent: boolean; createdAt: string }
@@ -9,6 +10,7 @@ interface Review { _id: string; name: string; rating: number; message: string }
 const formatPhone = (phone?: string) => phone ? `+91 ${phone.replace(/^\+91\s*/, "")}` : "";
 
 export default function DashboardPage() {
+  const router = useRouter();
   const [donors, setDonors] = useState<Donor[]>([]);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [error, setError] = useState("");
@@ -38,6 +40,12 @@ export default function DashboardPage() {
     setActionMessage(data.message);
   }
 
+  async function signOut() {
+    await fetch("/api/admin/logout", { method: "POST" });
+    router.replace("/admin/login");
+    router.refresh();
+  }
+
   async function removeDonor(donorId: string) {
     if (!window.confirm("Remove this donor from the organization? This also removes them from the public directory.")) return;
     setActionMessage("");
@@ -62,7 +70,7 @@ export default function DashboardPage() {
       {mobileNavOpen && <button className="dash-nav-backdrop" type="button" aria-label="Close admin navigation" onClick={()=>setMobileNavOpen(false)} />}
       <section className="dash-main">
         <button className="mobile-dash-menu" type="button" aria-label="Open admin navigation" onClick={()=>setMobileNavOpen(true)}><Menu size={18}/> Menu</button>
-        <header><div><span className="kicker">Admin dashboard</span><h1>Donor overview</h1></div></header>
+        <header><div><span className="kicker">Admin dashboard</span><h1>Donor overview</h1></div><button className="button" type="button" onClick={signOut}>Sign out</button></header>
         {error && <p className="login-error">{error}</p>}
         {actionMessage && <p className="action-message">{actionMessage}</p>}
         {activeView === "overview" && <><div className="dash-stats">{stats.map(([label,value,Icon])=><article key={label}><Icon size={20}/><span>{label}</span><strong>{value}</strong></article>)}</div>

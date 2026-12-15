@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { CheckCircle2, LoaderCircle, LockKeyhole } from "lucide-react";
 import { bloodGroups } from "@/lib/validation";
 import DonorContractModal from "@/components/DonorContractModal";
@@ -11,11 +11,9 @@ export default function RegisterPage() {
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [message, setMessage] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
-  const [contractOpen, setContractOpen] = useState(false);
+  const [contractOpen, setContractOpen] = useState(true);
   const [declarationAccepted, setDeclarationAccepted] = useState(false);
   const [declarationWarning, setDeclarationWarning] = useState(false);
-
-  useEffect(() => { setContractOpen(true); }, []);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -47,7 +45,7 @@ export default function RegisterPage() {
 
   return (
     <main className="inner-page">
-      <section className="page-banner"><div><span className="kicker">Donor registration</span><h1>Become someone's hope</h1><p>Share only the details needed to review your registration.</p></div></section>
+      <section className="page-banner"><div><span className="kicker">Donor registration</span><h1>Become someone&apos;s hope</h1><p>Share only the details needed to review your registration.</p></div></section>
       <section className="form-layout">
         <aside className="form-aside"><LockKeyhole size={24}/><h2>Your privacy matters</h2><p>Contact details and address are protected and are never included in public donor results.</p></aside>
         <form className="donor-form" onSubmit={submit}>

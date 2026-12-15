@@ -12,7 +12,7 @@ export default function Footer() {
         <div className="footer-grid">
           <div>
             <h3>Blood-Bank</h3>
-            <p>Your one registration can become someone's second chance at life.</p>
+            <p>Your one registration can become someone&apos;s second chance at life.</p>
           </div>
           <div>
             <h3>Explore</h3>

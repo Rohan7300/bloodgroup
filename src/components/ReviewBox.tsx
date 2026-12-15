@@ -13,10 +13,17 @@ export default function ReviewBox() {
   const [notice, setNotice] = useState("");
 
   async function load() {
-    try { setReviews(await fetch("/api/reviews", { cache: "no-store" }).then((response) => response.json())); } catch { setReviews([]); }
+    try { const data = await fetch("/api/reviews", { cache: "no-store" }).then((response) => response.json()); setReviews(Array.isArray(data) ? data : []); } catch { setReviews([]); }
   }
 
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    let active = true;
+    fetch("/api/reviews", { cache: "no-store" })
+      .then((response) => response.json())
+      .then((data) => { if (active) setReviews(Array.isArray(data) ? data : []); })
+      .catch(() => { if (active) setReviews([]); });
+    return () => { active = false; };
+  }, []);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();

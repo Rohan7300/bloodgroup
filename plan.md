@@ -631,11 +631,10 @@ Last updated: 2026-12-14
 - Database name: `bloodbank`
 - MongoDB connection: configured through `Mongo_URI` in `.env`
 - Collections: `donors`, `admins`, `adminSessions`, and `reviews`
-- Dummy admin username: `admin`
-- Dummy admin password: `Admin@4321!`
-- The admin account is automatically seeded with a bcrypt-hashed password after the first successful login attempt.
-- The forgot-password control is a demo guidance panel; production account recovery should use verified email or SMS.
-- [ ] Implement secure admin sessions, password hashing, role authorization, and login rate limiting.
+- The admin account is created with `scripts/create-admin.mjs` (`npm run create:admin`) using `ADMIN_USERNAME` and `ADMIN_PASSWORD` from the environment. No default credentials exist.
+- Admin passwords are bcrypt-hashed, sessions are stored hashed, and login is rate limited.
+- Account recovery: rerun `npm run create:admin` with a new password (this also signs out every admin session).
+- [x] Implement secure admin sessions, password hashing, and login rate limiting.
 - [ ] Complete donor approval, editing, deletion, filtering, and CSV export workflows.
 - [ ] Populate and implement blog detail routes.
 - [ ] Add automated privacy, authorization, registration, and responsive tests.

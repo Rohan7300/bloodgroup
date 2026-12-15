@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   description: "Connect with blood donors and become someone's reason to smile.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <body>

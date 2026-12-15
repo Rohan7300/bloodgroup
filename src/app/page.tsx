@@ -17,7 +17,7 @@ export default function Home() {
           <div className="relative z-10 max-w-2xl">
             <div className="eyebrow"><HeartPulse size={15} /> Donate. Connect. Save.</div>
             <h1>Welcome to Blood Group <span>We Care About Your Family</span></h1>
-            <p className="hero-copy">Every drop counts. Connect with blood donors, help people in emergencies, and become someone's reason to smile.</p>
+            <p className="hero-copy">Every drop counts. Connect with blood donors, help people in emergencies, and become someone&apos;s reason to smile.</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link className="button button-primary" href="/register">Become a Donor <ArrowRight size={18} /></Link>
               <Link className="button button-secondary" href="/donors"><Search size={18} /> Find Blood Donors</Link>
