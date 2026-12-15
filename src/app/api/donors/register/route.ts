@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { donorSchema } from "@/lib/validation";
 import { getDatabase } from "@/lib/mongodb";
+import { notifyDonor } from "@/lib/notifications";
 
 export async function POST(request: Request) {
   let body: unknown;
@@ -17,7 +18,9 @@ export async function POST(request: Request) {
     const duplicate = await db.collection("donors").findOne({ $or: [{ mobileNumber: result.data.mobileNumber }, { email: result.data.email.toLowerCase() }] });
     if (duplicate) return NextResponse.json({ error: "A donor with this mobile number or email is already registered" }, { status: 409 });
 
-    await db.collection("donors").insertOne({ ...result.data, email: result.data.email.toLowerCase(), state: "Uttarakhand", status: "PENDING", createdAt: new Date(), updatedAt: new Date() });
+    await db.collection("donors").insertOne({ ...result.data, email: result.data.email.toLowerCase(), state: "Uttarakhand", status: "PENDING", declarationAccepted: true, createdAt: new Date(), updatedAt: new Date() });
+    const notificationResults = await notifyDonor({ name: result.data.fullName, mobileNumber: result.data.mobileNumber, email: result.data.email, type: "registration" });
+    await db.collection("notificationLogs").insertOne({ donorEmail: result.data.email, donorMobile: result.data.mobileNumber, type: "registration", results: notificationResults, createdAt: new Date() });
     return NextResponse.json({ message: "Registration received. An administrator will review and approve your record." }, { status: 201 });
   } catch (error) {
     console.error("Donor registration failed", error);

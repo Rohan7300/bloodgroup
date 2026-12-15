@@ -14,6 +14,7 @@ export const donorSchema = z.object({
   pincode: z.string().trim().regex(/^\d{6}$/, "Enter a valid 6-digit pincode"),
   dateOfBirth: z.string().min(1, "Enter your date of birth"),
   consent: z.literal(true, { message: "Consent is required" }),
+  declarationAccepted: z.literal(true, { message: "Voluntary donor declaration must be accepted" }),
 });
 
 export type DonorInput = z.infer<typeof donorSchema>;

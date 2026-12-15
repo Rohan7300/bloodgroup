@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CheckCircle2, LoaderCircle, LockKeyhole } from "lucide-react";
 import { bloodGroups } from "@/lib/validation";
+import DonorContractModal from "@/components/DonorContractModal";
 
 const uttarakhandCities = ["Dehradun","Haridwar","Rishikesh","Haldwani","Nainital","Roorkee","Udham Singh Nagar","Almora","Pauri","Pithoragarh","Chamoli","Tehri","Bageshwar","Champawat","Uttarkashi"];
 
@@ -10,6 +11,11 @@ export default function RegisterPage() {
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [message, setMessage] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
+  const [contractOpen, setContractOpen] = useState(false);
+  const [declarationAccepted, setDeclarationAccepted] = useState(false);
+  const [declarationWarning, setDeclarationWarning] = useState(false);
+
+  useEffect(() => { setContractOpen(true); }, []);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -21,6 +27,7 @@ export default function RegisterPage() {
     body.mobileNumber = String(body.mobileNumber || "").replace(/[^0-9]/g, "").replace(/^91/, "");
     if (body.alternateNumber) body.alternateNumber = String(body.alternateNumber).replace(/[^0-9]/g, "").replace(/^91/, "");
     body.consent = form.has("consent");
+    body.declarationAccepted = declarationAccepted;
 
     try {
       const response = await fetch("/api/donors/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -32,6 +39,7 @@ export default function RegisterPage() {
       setStatus("success");
       setMessage(data.message);
       formElement.reset();
+      setDeclarationAccepted(false);
     } catch (error) {
       setStatus("error");
       setMessage(error instanceof Error ? error.message : "Registration failed");
@@ -44,6 +52,14 @@ export default function RegisterPage() {
       <section className="form-layout">
         <aside className="form-aside"><LockKeyhole size={24}/><h2>Your privacy matters</h2><p>Contact details and address are protected and are never included in public donor results.</p></aside>
         <form className="donor-form" onSubmit={submit}>
+          {!declarationAccepted ? (
+            <div className="declaration-required" role="alert">
+              <strong>Please agree to the voluntary donor terms before filling out this form.</strong>
+              <p>डोनर फॉर्म भरने से पहले कृपया स्वैच्छिक डोनर नियमों से सहमत हों।</p>
+              {declarationWarning && <p className="declaration-warning">The form remains locked until you accept.<br/>आपकी स्वीकृति तक फॉर्म बंद रहेगा।</p>}
+              <button className="button button-primary" type="button" onClick={()=>setContractOpen(true)}>Read &amp; accept terms / शर्तें पढ़ें और स्वीकार करें</button>
+            </div>
+          ) : <>
           <div className="field-grid">
             <label>Full name<input name="fullName" required placeholder="Rahul Sharma" /></label>
             <label>Blood group<select name="bloodGroup" required defaultValue=""><option value="" disabled>Select group</option>{bloodGroups.map((group)=><option key={group}>{group}</option>)}</select></label>
@@ -57,11 +73,18 @@ export default function RegisterPage() {
             <label className="full-field">Address<textarea name="address" required rows={3} placeholder="Full residential address" /></label>
           </div>
           <label className="consent"><input name="consent" type="checkbox" required /><span>I consent to storing this information for donor registration and review.</span></label>
+          <div className="declaration-status"><button className="text-button" type="button" onClick={()=>setContractOpen(true)}>Review voluntary donor declaration / घोषणा फिर से पढ़ें</button><span>Accepted</span></div>
           {Object.entries(fieldErrors).length > 0 && <div className="field-error-summary"><strong>Please fix these fields:</strong><ul>{Object.entries(fieldErrors).map(([field, errors]) => <li key={field}>{field}: {errors.join(" ")}</li>)}</ul></div>}
           {status === "success" && <div className="form-notice success"><CheckCircle2 size={18}/>{message}</div>}
           {status === "error" && <div className="form-notice error">{message}</div>}
           <button className="button button-primary submit-button" disabled={status === "loading"}>{status === "loading" ? <><LoaderCircle className="spin" size={18}/>Submitting</> : "Submit Registration"}</button>
+          </>}
         </form>
+        <DonorContractModal
+          open={contractOpen}
+          onClose={()=>{setContractOpen(false);setDeclarationWarning(true)}}
+          onAccept={()=>{setDeclarationAccepted(true);setDeclarationWarning(false);setContractOpen(false)}}
+        />
       </section>
     </main>
   );

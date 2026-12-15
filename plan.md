@@ -641,3 +641,39 @@ Last updated: 2026-12-14
 - [ ] Add automated privacy, authorization, registration, and responsive tests.
 - [ ] Configure production deployment and database backups.
 
+## Phase 2: Awareness, Voluntary Declaration, Removal and Notifications
+
+Last updated: 2026-12-15
+
+- [x] Add a blood-donation awareness film-style section to the homepage with rotating 3D-style educational scenes.
+- [x] Add doctor, patient, volunteer, mother, blood-bag, and hospital visual scenes.
+- [x] Add eight bilingual topics covering emergencies, patients, safe donation, eligibility, families, pregnancy, and voluntary participation.
+- [x] Add English, Hindi, and bilingual subtitle controls with pause/play and scene navigation.
+- [x] Add a prominent “Show your interest” organization joining panel.
+- [x] Add English and Hindi voluntary blood donor agreement terms.
+- [x] Show the declaration modal whenever a user opens the Become a Donor/registration flow.
+- [x] Require server-side declaration acceptance in addition to general consent.
+- [x] Keep donor fields hidden until the declaration is accepted; closing the dialog shows an English/Hindi notice and keeps registration locked.
+- [x] Add admin Remove actions in the donor table and donor detail dialog.
+- [x] Permanently delete removed donors from MongoDB so they disappear from the public directory.
+- [x] Record donor removal activity in the audit log collection.
+- [x] Add provider-ready Twilio SMS and Resend email notification infrastructure.
+- [x] Send a registration/thank-you notification after a donor submits.
+- [x] Send an approval notification after an administrator approves the donor.
+- [x] Store notification delivery results in `notificationLogs` for audit/debugging.
+- [ ] Configure live Twilio production phone and SMS sender credentials.
+- [x] Add a default-off `NOTIFICATIONS_ENABLED` switch; SMS and email remain scaffolded and will not send until explicitly enabled.
+- [ ] Configure live Resend domain and verified sender credentials.
+- [ ] Add WhatsApp/SMS delivery preference and retry controls.
+- [ ] Add downloadable/printable bilingual declaration PDF.
+
+### Notification Environment Variables
+
+- `TWILIO_ACCOUNT_SID`: Twilio account SID.
+- `TWILIO_AUTH_TOKEN`: Twilio authentication token.
+- `TWILIO_FROM_NUMBER`: Verified or purchased Twilio sender number in E.164 format.
+- `RESEND_API_KEY`: Resend API key.
+- `RESEND_FROM_EMAIL`: Verified sender, for example `Blood-Bank <notifications@example.org>`.
+
+SMS and email are optional until these variables are configured. Registration and approval still succeed and their delivery attempts are recorded in `notificationLogs`.
+

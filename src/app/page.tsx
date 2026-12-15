@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, HeartPulse, Search, ShieldCheck, Users } from "lucide-react";
+import AwarenessFilm from "@/components/AwarenessFilm";
 
 const stats = [
   ["1,240+", "Registered donors"],
@@ -44,6 +45,7 @@ export default function Home() {
         </div>
       </section>
 
+      <AwarenessFilm />
       <section className="section-shell">
         <div className="section-heading">
           <div><span className="kicker">Find a match</span><h2>Search donors by blood group</h2></div>
