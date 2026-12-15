@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { MapPin, Search } from "lucide-react";
+import { BadgeCheck, MapPin, Search } from "lucide-react";
 
-interface PublicDonor { id: string; fullName: string; bloodGroup: string; state: string; city: string }
+interface PublicDonor { id: string; fullName: string; bloodGroup: string; state: string; city: string; verificationLevel: string; verificationDisclaimer: string }
 
 export default function DonorsPage() {
   const [donors, setDonors] = useState<PublicDonor[]>([]);
@@ -31,7 +31,7 @@ export default function DonorsPage() {
         <div className="directory-count">{donors.length} public donor{donors.length === 1 ? "" : "s"}</div>
         <div className="donor-grid">
           {donors.map((donor)=>(
-            <article className="donor-card" key={donor.id}><div className="donor-avatar">{donor.fullName.split(" ").map((part)=>part[0]).join("").slice(0,2)}</div><div><h2>{donor.fullName}</h2><p><span className="group-chip">{donor.bloodGroup}</span></p><p className="donor-state"><MapPin size={15}/>{donor.city}, Uttarakhand</p></div></article>
+            <article className="donor-card" key={donor.id}><div className="donor-avatar">{donor.fullName.split(" ").map((part)=>part[0]).join("").slice(0,2)}</div><div><h2>{donor.fullName}</h2><p><span className="group-chip">{donor.bloodGroup}</span></p><p className="donor-state"><MapPin size={15}/>{donor.city}, Uttarakhand</p><p className="verification-badge" title={donor.verificationDisclaimer}>{donor.verificationLevel === "ADMIN_VERIFIED" ? <><BadgeCheck size={14}/> Admin verified <span>Not medical eligibility</span></> : "Registered donor"}</p></div></article>
           ))}
         </div>
       </section>

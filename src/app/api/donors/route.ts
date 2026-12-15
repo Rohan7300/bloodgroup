@@ -17,8 +17,16 @@ export async function GET(request: Request) {
     if (city) filter.city = city;
     if (name) filter.fullName = { $regex: escapeRegex(name), $options: "i" };
 
-    const donors = await db.collection("donors").find(filter).project({ _id: 1, fullName: 1, bloodGroup: 1, state: 1, city: 1 }).limit(100).toArray();
-    return NextResponse.json(donors.map((donor) => ({ id: String(donor._id), fullName: donor.fullName, bloodGroup: donor.bloodGroup, state: "Uttarakhand", city: donor.city })));
+    const donors = await db.collection("donors").find(filter).project({ _id: 1, fullName: 1, bloodGroup: 1, state: 1, city: 1, verificationLevel: 1, verificationStatus: 1 }).limit(100).toArray();
+    return NextResponse.json(donors.map((donor) => ({
+      id: String(donor._id),
+      fullName: donor.fullName,
+      bloodGroup: donor.bloodGroup,
+      state: "Uttarakhand",
+      city: donor.city,
+      verificationLevel: donor.verificationLevel === "ADMIN_VERIFIED" && donor.verificationStatus === "ADMIN_VERIFIED" ? "ADMIN_VERIFIED" : "REGISTERED",
+      verificationDisclaimer: "Verification is not medical eligibility or a guarantee of availability.",
+    })));
   } catch (error) {
     console.error("Public donors failed", error);
     return NextResponse.json([]);

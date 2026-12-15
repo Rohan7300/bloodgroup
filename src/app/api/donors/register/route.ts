@@ -3,6 +3,7 @@ import { donorSchema } from "@/lib/validation";
 import { getDatabase } from "@/lib/mongodb";
 import { notifyDonor } from "@/lib/notifications";
 import { getClientIp, hitRateLimit } from "@/lib/rateLimit";
+import { districtForCity } from "@/lib/adminScope";
 
 export async function POST(request: Request) {
   let body: unknown;
@@ -23,7 +24,7 @@ export async function POST(request: Request) {
     // Same response as a new registration so the form cannot be used to find out who is already registered.
     if (duplicate) return NextResponse.json({ message: "Registration received. An administrator will review and approve your record." }, { status: 201 });
 
-    await db.collection("donors").insertOne({ ...result.data, email: result.data.email.toLowerCase(), state: "Uttarakhand", status: "PENDING", declarationAccepted: true, createdAt: new Date(), updatedAt: new Date() });
+    await db.collection("donors").insertOne({ ...result.data, email: result.data.email.toLowerCase(), state: "Uttarakhand", district: districtForCity(result.data.city), status: "PENDING", declarationAccepted: true, createdAt: new Date(), updatedAt: new Date() });
     const notificationResults = await notifyDonor({ name: result.data.fullName, mobileNumber: result.data.mobileNumber, email: result.data.email, type: "registration" });
     await db.collection("notificationLogs").insertOne({ donorEmail: result.data.email, donorMobile: result.data.mobileNumber, type: "registration", results: notificationResults, createdAt: new Date() });
     return NextResponse.json({ message: "Registration received. An administrator will review and approve your record." }, { status: 201 });

@@ -2,19 +2,21 @@ import { ObjectId } from "mongodb";
 import { NextResponse } from "next/server";
 import { getDatabase } from "@/lib/mongodb";
 import { notifyDonor } from "@/lib/notifications";
-import { getAdminSession, isSameOrigin } from "@/lib/adminAuth";
+import { isSameOrigin } from "@/lib/adminAuth";
+import { donorGeographicFilter, getAdminAccess, isWithinAdminScope } from "@/lib/adminScope";
 
 export async function GET() {
   try {
-    const session = await getAdminSession();
-    if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const access = await getAdminAccess();
+    if (!access) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     const db = await getDatabase();
 
-    const donors = await db.collection("donors").find({}).sort({ createdAt: -1 }).limit(250).toArray();
+    const donors = await db.collection("donors").find(donorGeographicFilter(access)).sort({ createdAt: -1 }).limit(250).toArray();
     const reviews = await db.collection("reviews").find({}).sort({ createdAt: -1 }).limit(100).toArray();
     return NextResponse.json({
       donors: donors.map((donor) => ({ ...donor, _id: String(donor._id), dateOfBirth: donor.dateOfBirth })),
-      reviews: reviews.map((review) => ({ ...review, _id: String(review._id) })),
+      reviews: access.isMainAdmin ? reviews.map((review) => ({ ...review, _id: String(review._id) })) : [],
+      adminScope: { role: access.role, state: access.assignedState || null, districts: access.assignedDistricts, isMainAdmin: access.isMainAdmin },
     });
   } catch { return NextResponse.json({ error: "Database unavailable" }, { status: 503 }); }
 }
@@ -30,10 +32,12 @@ export async function PATCH(request: Request) {
   const status = body.status as "PENDING" | "APPROVED" | "REJECTED";
 
   try {
-    const session = await getAdminSession();
-    if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const access = await getAdminAccess();
+    if (!access) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     const db = await getDatabase();
     if (!ObjectId.isValid(body.donorId)) return NextResponse.json({ error: "Invalid donor ID" }, { status: 400 });
+    const donor = await db.collection("donors").findOne({ _id: new ObjectId(body.donorId) }, { projection: { state: 1, district: 1, city: 1 } });
+    if (!donor || !isWithinAdminScope(access, donor.state, donor.district || donor.city)) return NextResponse.json({ error: "Donor not found in your assigned region" }, { status: 404 });
 
     const result = await db.collection("donors").updateOne(
       { _id: new ObjectId(body.donorId) },
@@ -41,9 +45,9 @@ export async function PATCH(request: Request) {
     );
     if (!result.matchedCount) return NextResponse.json({ error: "Donor not found" }, { status: 404 });
     if (status === "APPROVED") {
-      const donor = await db.collection("donors").findOne({ _id: new ObjectId(body.donorId) });
-      if (donor) {
-        const notificationResults = await notifyDonor({ name: String(donor.fullName), mobileNumber: String(donor.mobileNumber), email: String(donor.email), type: "approved" });
+      const donorDetails = await db.collection("donors").findOne({ _id: new ObjectId(body.donorId) });
+      if (donorDetails) {
+        const notificationResults = await notifyDonor({ name: String(donorDetails.fullName), mobileNumber: String(donorDetails.mobileNumber), email: String(donorDetails.email), type: "approved" });
         await db.collection("notificationLogs").insertOne({ donorId: body.donorId, type: "approved", results: notificationResults, createdAt: new Date() });
       }
     }
@@ -61,15 +65,17 @@ export async function DELETE(request: Request) {
   }
 
   try {
-    const session = await getAdminSession();
-    if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const access = await getAdminAccess();
+    if (!access) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     const db = await getDatabase();
+    const donor = await db.collection("donors").findOne({ _id: new ObjectId(body.donorId) }, { projection: { state: 1, district: 1, city: 1 } });
+    if (!donor || !isWithinAdminScope(access, donor.state, donor.district || donor.city)) return NextResponse.json({ error: "Donor not found in your assigned region" }, { status: 404 });
 
     const result = await db.collection("donors").deleteOne({ _id: new ObjectId(body.donorId) });
     if (!result.deletedCount) return NextResponse.json({ error: "Donor not found" }, { status: 404 });
 
     await db.collection("auditLogs").insertOne({
-      adminId: String(session.adminId),
+      adminId: String(access.session.adminId),
       action: "REMOVE_DONOR",
       recordId: body.donorId,
       createdAt: new Date(),

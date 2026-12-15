@@ -21,6 +21,7 @@ export default function Home() {
             <div className="mt-8 flex flex-wrap gap-3">
               <Link className="button button-primary" href="/register">Become a Donor <ArrowRight size={18} /></Link>
               <Link className="button button-secondary" href="/donors"><Search size={18} /> Find Blood Donors</Link>
+              <Link className="button button-secondary" href="/need-blood">Request Blood</Link>
             </div>
             <div className="trust-row">
               <span><ShieldCheck size={18} /> Private & secure</span>

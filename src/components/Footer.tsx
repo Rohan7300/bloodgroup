@@ -20,6 +20,10 @@ export default function Footer() {
               <Link href="/donors">Find Donors</Link>
               <Link href="/register">Become a Donor</Link>
               <Link href="/about">About Us</Link>
+              <Link href="/partners/register">Hospital / NGO Portal</Link>
+              <Link href="/need-blood">Request Blood</Link>
+              <Link href="/campaigns">Donation Campaigns</Link>
+              <Link href="/notifications">Notifications</Link>
             </div>
           </div>
           <div>

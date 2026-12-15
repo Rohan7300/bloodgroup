@@ -26,6 +26,22 @@ export default function RegisterPage() {
     if (body.alternateNumber) body.alternateNumber = String(body.alternateNumber).replace(/[^0-9]/g, "").replace(/^91/, "");
     body.consent = form.has("consent");
     body.declarationAccepted = declarationAccepted;
+    body.notificationPreferences = {
+      inApp: form.has("prefInApp"),
+      emergencyAlerts: form.has("prefEmergency"),
+      campaignAlerts: form.has("prefCampaigns"),
+      announcements: form.has("prefAnnouncements"),
+      email: form.has("prefEmail"),
+      sms: form.has("prefSms"),
+    };
+    body.notificationPreferences = {
+      inApp: form.has("prefInApp"),
+      emergencyAlerts: form.has("prefEmergency"),
+      campaignAlerts: form.has("prefCampaigns"),
+      announcements: form.has("prefAnnouncements"),
+      email: form.has("prefEmail"),
+      sms: form.has("prefSms"),
+    };
 
     try {
       const response = await fetch("/api/donors/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -79,6 +95,8 @@ export default function RegisterPage() {
             <label className="full-field">Address<textarea name="address" required rows={3} placeholder="Full residential address" /></label>
           </div>
           <label className="consent"><input name="consent" type="checkbox" required /><span>I consent to storing this information for donor registration and review.</span></label>
+          <fieldset className="notification-consent"><legend>Optional notification preferences</legend><p>You can choose which updates you receive. SMS and email delivery are not active until the provider is configured.</p><div className="preference-grid"><label><input name="prefInApp" type="checkbox"/> In-app notifications</label><label><input name="prefEmergency" type="checkbox"/> Emergency requests</label><label><input name="prefCampaigns" type="checkbox"/> Donation camps</label><label><input name="prefAnnouncements" type="checkbox"/> Awareness and announcements</label><label><input name="prefEmail" type="checkbox"/> Email messages</label><label><input name="prefSms" type="checkbox"/> SMS messages</label></div></fieldset>
+          <fieldset className="notification-consent"><legend>Optional notification preferences</legend><p>You can change these preferences later. Email and SMS are not sent until delivery is configured.</p><div className="preference-grid"><label><input name="prefInApp" type="checkbox"/> In-app updates</label><label><input name="prefEmergency" type="checkbox"/> Emergency requests</label><label><input name="prefCampaigns" type="checkbox"/> Donation camps</label><label><input name="prefAnnouncements" type="checkbox"/> Awareness and announcements</label><label><input name="prefEmail" type="checkbox"/> Email updates</label><label><input name="prefSms" type="checkbox"/> SMS updates</label></div></fieldset>
           <div className="declaration-status"><button className="text-button" type="button" onClick={()=>setContractOpen(true)}>Review voluntary donor declaration / घोषणा फिर से पढ़ें</button><span>Accepted</span></div>
           {Object.entries(fieldErrors).length > 0 && <div className="field-error-summary"><strong>Please fix these fields:</strong><ul>{Object.entries(fieldErrors).map(([field, errors]) => <li key={field}>{field}: {errors.join(" ")}</li>)}</ul></div>}
           {status === "error" && <div className="form-notice error">{message}</div>}

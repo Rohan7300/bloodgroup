@@ -40,6 +40,7 @@ export async function POST(request: Request) {
     const admin = await db.collection("admins").findOne({ username });
     const passwordOk = await bcrypt.compare(password, typeof admin?.passwordHash === "string" ? admin.passwordHash : DUMMY_HASH);
     if (!admin || !passwordOk) return NextResponse.json({ error: "Invalid username or password" }, { status: 401 });
+    if (admin.status === "SUSPENDED") return NextResponse.json({ error: "This administrator account is suspended" }, { status: 403 });
 
     const token = crypto.randomBytes(32).toString("hex");
     await db.collection("adminSessions").insertOne({
