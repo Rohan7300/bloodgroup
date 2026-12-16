@@ -9,6 +9,7 @@ export async function GET() {
     const access = await getAdminAccess();
     if (!access) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     const organizations = await (await getDatabase()).collection("organizations").find(geographicFilter(access)).sort({ createdAt: -1 }).limit(500).toArray();
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     return NextResponse.json({ organizations: organizations.map(({ passwordHash: _passwordHash, ...org }) => ({ ...org, _id: String(org._id) })) });
   } catch { return NextResponse.json({ error: "Service unavailable" }, { status: 503 }); }
 }

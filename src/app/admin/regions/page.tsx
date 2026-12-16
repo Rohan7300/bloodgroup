@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { MapPinned, UserCog } from "lucide-react";
+import { UserCog } from "lucide-react";
 
 interface RegionalAdmin { _id: string; username: string; name: string; role: string; assignedState: string; assignedDistricts: string[]; status: string }
 const districts = ["Almora","Bageshwar","Chamoli","Champawat","Dehradun","Haridwar","Nainital","Pauri Garhwal","Pithoragarh","Rudraprayag","Tehri Garhwal","Udham Singh Nagar","Uttarkashi"];
@@ -18,7 +18,7 @@ export default function RegionalAdminsPage() {
     if (!response.ok) throw new Error(data.error || "Main admin access required");
     setAdmins(data.regions || []);
   }
-  useEffect(() => { load().catch((caught)=>setError(caught.message)); }, []);
+  useEffect(() => { const timer = setTimeout(() => { load().catch((caught)=>setError(caught.message)); }, 0); return () => clearTimeout(timer); }, []);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); setError(""); setMessage("");

@@ -19,7 +19,7 @@ export default function NgoWorkspace() {
     setVolunteers(volunteerData.volunteers || []); setCampaigns(campaignData.campaigns || []);
   }
 
-  useEffect(() => { load().catch((caught) => setError(caught.message)); }, []);
+  useEffect(() => { const timer = setTimeout(() => { load().catch((caught) => setError(caught.message)); }, 0); return () => clearTimeout(timer); }, []);
 
   async function submitVolunteer(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); setError(""); setMessage("");

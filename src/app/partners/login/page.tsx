@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Building2 } from "lucide-react";
 
 export default function PartnerLoginPage() {
+  const router = useRouter();
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -15,7 +17,8 @@ export default function PartnerLoginPage() {
       const response = await fetch("/api/organizations/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(values) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Could not sign in");
-      window.location.assign("/partners/dashboard");
+      router.replace("/partners/dashboard");
+      router.refresh();
     } catch (caught) { setError(caught instanceof Error ? caught.message : "Could not sign in"); }
     finally { setLoading(false); }
   }

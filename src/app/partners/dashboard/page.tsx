@@ -27,7 +27,7 @@ export default function OrganizationDashboardPage() {
     }
   }
 
-  useEffect(() => { loadPortal().catch((caught) => setError(caught.message)).finally(() => setLoading(false)); }, []);
+  useEffect(() => { const timer = setTimeout(() => { loadPortal().catch((caught) => setError(caught.message)).finally(() => setLoading(false)); }, 0); return () => clearTimeout(timer); }, []);
 
   async function createRequest(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); setError(""); setNotice("");

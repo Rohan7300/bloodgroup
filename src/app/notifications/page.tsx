@@ -12,7 +12,7 @@ export default function NotificationsPage() {
   const [readIds, setReadIds] = useState<string[]>([]);
   const [error, setError] = useState("");
 
-  useEffect(() => { try { setReadIds(JSON.parse(localStorage.getItem("bloodbank-public-notification-reads") || "[]")); } catch { setReadIds([]); } }, []);
+  useEffect(() => { const timer = setTimeout(() => { try { setReadIds(JSON.parse(localStorage.getItem("bloodbank-public-notification-reads") || "[]")); } catch { setReadIds([]); } }, 0); return () => clearTimeout(timer); }, []);
   useEffect(() => {
     const query = category ? `?category=${encodeURIComponent(category)}` : "";
     fetch(`/api/notifications${query}`, { cache: "no-store" }).then((response)=>response.json()).then((data)=>setItems(data.notifications || [])).catch(()=>setError("Notifications are temporarily unavailable"));

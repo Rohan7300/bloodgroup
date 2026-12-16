@@ -40,6 +40,7 @@ export async function getOrganizationSession(expectedType?: "HOSPITAL" | "NGO") 
 }
 
 export function serializeOrganization(organization: Record<string, unknown>) {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { passwordHash: _passwordHash, ...safeOrganization } = organization;
   return { ...safeOrganization, _id: String(organization._id) };
 }

@@ -23,7 +23,7 @@ export default function AdminNotificationsPage() {
     if (!response.ok) throw new Error("Sign in as an administrator to manage notifications");
     const data = await response.json(); setItems(data.notifications || []); setJobs(data.deliveryQueue || []); setScope(data.adminScope || null); if (data.adminScope && !data.adminScope.isMainAdmin) setTargetType("DISTRICT");
   }
-  useEffect(() => { setMinimumExpiryDate(new Date().toISOString().slice(0, 10)); load().catch((caught)=>setError(caught.message)); }, []);
+  useEffect(() => { const timer = setTimeout(() => { setMinimumExpiryDate(new Date().toISOString().slice(0, 10)); load().catch((caught)=>setError(caught.message)); }, 0); return () => clearTimeout(timer); }, []);
 
   async function createDraft(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); setError(""); setMessage("");
