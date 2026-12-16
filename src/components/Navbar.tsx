@@ -1,154 +1,174 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState, type ComponentType } from "react";
 import {
-  ArrowUpRight,
-  Bell,
   BookOpen,
+  Bell,
   Building2,
-  CalendarDays,
+  ChevronRight,
   Droplet,
-  HeartHandshake,
-  Home,
+  Handshake,
+  House,
   Info,
+  LogIn,
+  Megaphone,
   Menu,
   Search,
+  Siren,
+  UserPlus,
   X,
 } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
 
-const navigation = [
-  { href: "/", label: "Home", icon: Home },
+type IconType = ComponentType<{ size?: number; "aria-hidden"?: boolean }>;
+type NavItem = { href: string; label: string; icon: IconType; match?: string };
+
+// Width below which the sidebar drawer replaces the horizontal bar (keep in sync with globals.css).
+const DRAWER_MAX_WIDTH = 1160;
+
+const mainLinks: NavItem[] = [
+  { href: "/", label: "Home", icon: House },
   { href: "/donors", label: "Find Donors", icon: Search },
   { href: "/need-blood", label: "Need Blood", icon: Droplet },
+];
+const learnLinks: NavItem[] = [
   { href: "/about", label: "About", icon: Info },
   { href: "/blogs", label: "Health Blog", icon: BookOpen },
-  { href: "/campaigns", label: "Campaigns", icon: CalendarDays },
+  { href: "/campaigns", label: "Campaigns", icon: Megaphone },
   { href: "/notifications", label: "Updates", icon: Bell },
-  { href: "/partners/register", label: "Organizations", icon: Building2 },
 ];
+const partnerLinks: NavItem[] = [
+  { href: "/partners/register", label: "Organizations", icon: Building2, match: "/partners" },
+  { href: "/partners/login", label: "Partner login", icon: LogIn },
+];
+const desktopLinks: NavItem[] = [...mainLinks, ...learnLinks, partnerLinks[0]];
+
+function isActive(pathname: string, item: NavItem) {
+  const base = item.match ?? item.href;
+  return base === "/" ? pathname === "/" : pathname === base || pathname.startsWith(`${base}/`);
+}
 
 export default function Navbar() {
-  const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
-
-  const closeMenu = () => setMenuOpen(false);
+  // The drawer counts as open only for the page it was opened on, so any navigation closes it without an effect.
+  const [openFor, setOpenFor] = useState<string | null>(null);
+  const open = openFor === pathname;
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const wasOpen = useRef(false);
 
   useEffect(() => {
-    if (!menuOpen) return;
-
+    if (!open) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") closeMenu();
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setOpenFor(null); };
+    const onResize = () => { if (window.innerWidth > DRAWER_MAX_WIDTH) setOpenFor(null); };
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("resize", onResize);
     return () => {
       document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("resize", onResize);
     };
-  }, [menuOpen]);
+  }, [open]);
 
   useEffect(() => {
-    closeMenu();
-  }, [pathname]);
+    if (open) closeRef.current?.focus();
+    else if (wasOpen.current) toggleRef.current?.focus();
+    wasOpen.current = open;
+  }, [open]);
+
+  const renderLink = (item: NavItem) => {
+    const Icon = item.icon;
+    const active = isActive(pathname, item);
+    return (
+      <Link key={item.href} href={item.href} className="drawer-link" aria-current={active ? "page" : undefined}>
+        <span className="drawer-link-icon"><Icon size={19} aria-hidden /></span>
+        <span className="drawer-link-label">{item.label}</span>
+        <ChevronRight className="drawer-link-chevron" size={17} aria-hidden />
+      </Link>
+    );
+  };
 
   return (
-    <header className="navbar">
+    <header className={`navbar ${open ? "nav-open" : ""}`}>
       <nav className="nav-inner" aria-label="Main navigation">
-        <Link className="brand" href="/" onClick={closeMenu}>
+        <Link className="brand" href="/">
           <span className="brand-mark"><Droplet size={21} fill="currentColor" /></span>
-          <span>Blood-Bank</span>
+          Blood-Bank
         </Link>
 
-        <div className="nav-links nav-desktop-links">
-          {navigation.map(({ href, label }) => (
-            <Link
-              key={href}
-              href={href}
-              className={pathname === href ? "nav-active" : ""}
-              aria-current={pathname === href ? "page" : undefined}
-            >
-              {label}
-            </Link>
+        <div className="nav-desktop">
+          {desktopLinks.map((item) => (
+            <Link key={item.href} href={item.href} aria-current={isActive(pathname, item) ? "page" : undefined}>{item.label}</Link>
           ))}
           <ThemeToggle />
-          <Link className="nav-register" href="/register">Become a Donor</Link>
+          <Link className="nav-cta" href="/register">Become a Donor</Link>
         </div>
 
-        <button
-          className="mobile-nav-trigger"
-          type="button"
-          aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
-          aria-expanded={menuOpen}
-          aria-controls="mobile-navigation"
-          onClick={() => setMenuOpen((open) => !open)}
-        >
-          {menuOpen ? <X size={22} /> : <Menu size={22} />}
-          <span>{menuOpen ? "Close" : "Menu"}</span>
-        </button>
-      </nav>
-
-      {menuOpen && (
-        <button
-          className="mobile-nav-backdrop"
-          type="button"
-          aria-label="Close navigation menu"
-          onClick={closeMenu}
-        />
-      )}
-
-      <aside
-        id="mobile-navigation"
-        className={`mobile-nav-drawer ${menuOpen ? "is-open" : ""}`}
-        aria-label="Mobile navigation"
-        aria-hidden={!menuOpen}
-        inert={!menuOpen}
-      >
-        <div className="mobile-nav-heading">
-          <div>
-            <span className="mobile-nav-eyebrow">BLOOD-BANK</span>
-            <h2>Where every drop matters.</h2>
-            <p>Find help, give hope, save lives.</p>
-          </div>
-          <button className="mobile-nav-close" type="button" aria-label="Close menu" onClick={closeMenu}>
-            <X size={20} />
+        <div className="nav-mobile-controls">
+          <Link className="nav-sos" href="/need-blood"><Siren size={15} aria-hidden /><span>Need blood</span></Link>
+          <button
+            ref={toggleRef}
+            className="nav-toggle"
+            type="button"
+            aria-label="Open navigation menu"
+            aria-expanded={open}
+            aria-controls="mobile-drawer"
+            onClick={() => setOpenFor(pathname)}
+          >
+            <Menu size={22} />
           </button>
         </div>
+      </nav>
 
-        <div className="mobile-nav-section-label">EXPLORE</div>
-        <div className="mobile-nav-items">
-          {navigation.map(({ href, label, icon: Icon }) => {
-            const active = pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
-            return (
-              <Link
-                key={href}
-                href={href}
-                className={`mobile-nav-link ${active ? "is-active" : ""}`}
-                aria-current={active ? "page" : undefined}
-                onClick={closeMenu}
-                tabIndex={menuOpen ? 0 : -1}
-              >
-                <span className="mobile-nav-icon"><Icon size={19} strokeWidth={2} /></span>
-                <span>{label}</span>
-                <ArrowUpRight className="mobile-nav-arrow" size={16} />
-              </Link>
-            );
-          })}
+      <div className={`nav-scrim ${open ? "is-open" : ""}`} onClick={() => setOpenFor(null)} aria-hidden />
+
+      <aside
+        id="mobile-drawer"
+        className={`nav-drawer ${open ? "is-open" : ""}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Site navigation"
+        inert={!open}
+      >
+        <div className="drawer-head">
+          <Link className="brand" href="/">
+            <span className="brand-mark"><Droplet size={21} fill="currentColor" /></span>
+            <span className="drawer-brand-text">Blood-Bank<small>Donate blood, save lives</small></span>
+          </Link>
+          <div className="drawer-head-actions">
+            <ThemeToggle />
+            <button ref={closeRef} className="drawer-close" type="button" aria-label="Close navigation menu" onClick={() => setOpenFor(null)}>
+              <X size={21} />
+            </button>
+          </div>
         </div>
 
-        <div className="mobile-nav-bottom">
-          <div className="mobile-nav-theme"><span>Appearance</span><ThemeToggle /></div>
-          <Link className="mobile-nav-cta" href="/register" onClick={closeMenu}>
-            <HeartHandshake size={19} />
-            <span>Become a Donor</span>
-            <ArrowUpRight size={17} />
+        <div className="drawer-body">
+          <Link className="drawer-emergency" href="/need-blood">
+            <span className="drawer-emergency-icon"><Siren size={22} aria-hidden /></span>
+            <span>
+              <strong>Need blood urgently?</strong>
+              <small>Send a request to nearby donors</small>
+            </span>
+            <ChevronRight size={18} aria-hidden />
           </Link>
-          <p className="mobile-nav-footnote">A small act can make a life-changing difference.</p>
+
+          <p className="drawer-heading">Menu</p>
+          <div className="drawer-group">{mainLinks.map(renderLink)}</div>
+
+          <p className="drawer-heading">Learn &amp; Get Involved</p>
+          <div className="drawer-group">{learnLinks.map(renderLink)}</div>
+
+          <p className="drawer-heading"><Handshake size={13} aria-hidden /> For Organizations</p>
+          <div className="drawer-group">{partnerLinks.map(renderLink)}</div>
+        </div>
+
+        <div className="drawer-foot">
+          <Link className="drawer-cta" href="/register"><UserPlus size={18} aria-hidden />Become a Donor</Link>
         </div>
       </aside>
     </header>
