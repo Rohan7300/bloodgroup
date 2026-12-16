@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { getDatabase } from "@/lib/mongodb";
 import { campaignInterestSchema } from "@/lib/validation";
 import { isSameOrigin } from "@/lib/adminAuth";
+import { getClientIp, hitRateLimit } from "@/lib/rateLimit";
 
 export async function POST(request: Request) {
   if (!isSameOrigin(request)) return NextResponse.json({ error: "Origin not allowed" }, { status: 403 });
@@ -12,6 +13,9 @@ export async function POST(request: Request) {
   if (!parsed.success) return NextResponse.json({ error: "Please check your registration details", fields: parsed.error.flatten().fieldErrors }, { status: 400 });
 
   try {
+    if (!(await hitRateLimit(`campaign-interest:${getClientIp(request)}`, 20, 60 * 60 * 1000))) {
+      return NextResponse.json({ error: "Too many registrations from your network. Please try again later." }, { status: 429 });
+    }
     const db = await getDatabase();
     const campaigns = db.collection("campaigns");
     const campaign = await campaigns.findOne({ _id: new ObjectId(parsed.data.campaignId), status: "PUBLISHED" });

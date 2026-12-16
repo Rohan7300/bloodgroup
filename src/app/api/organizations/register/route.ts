@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { getDatabase } from "@/lib/mongodb";
 import { organizationApplicationSchema } from "@/lib/validation";
 import { isSameOrigin } from "@/lib/adminAuth";
+import { getClientIp, hitRateLimit } from "@/lib/rateLimit";
 
 export async function POST(request: Request) {
   if (!isSameOrigin(request)) return NextResponse.json({ error: "Origin not allowed" }, { status: 403 });
@@ -12,6 +13,9 @@ export async function POST(request: Request) {
   if (!parsed.success) return NextResponse.json({ error: "Please check the application fields", fields: parsed.error.flatten().fieldErrors }, { status: 400 });
 
   try {
+    if (!(await hitRateLimit(`org-register:${getClientIp(request)}`, 5, 60 * 60 * 1000))) {
+      return NextResponse.json({ error: "Too many applications from your network. Please try again later." }, { status: 429 });
+    }
     const db = await getDatabase();
     const email = parsed.data.email.toLowerCase();
     const duplicate = await db.collection("organizations").findOne({
